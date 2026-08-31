@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>董明韬 - 动态叙事空间 | AI 智能体与 AIGC 探索者</title>
+  <meta name="description" content="董明韬的动态叙事与交互式个人空间。多媒体视听、证书全景画廊与 AI 实战全景。" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#3b82f6',
+              cyan: '#06b6d4',
+              teal: '#14b8a6',
+              emerald: '#10b981',
+              purple: '#8b5cf6',
+            }
+          },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Segoe UI"', 'Roboto', '"PingFang SC"', 'sans-serif'],
+            mono: ['"SF Mono"', 'Consolas', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Canvas-Confetti (轻量级彩带粒子库) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+
+    .bento-card {
+      background: rgba(24, 24, 27, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+      will-change: transform, opacity;
+    }
+    .bento-card:hover {
+      border-color: rgba(6, 182, 212, 0.4);
+      box-shadow: 0 20px 40px -15px rgba(6, 182, 212, 0.15), inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-ready {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    .reveal-ready.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes cursor-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      vertical-align: -0.15em;
+      background-color: #06b6d4;
+      animation: cursor-blink 0.9s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    .ambient-mesh {
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+    }
+
+    /* 证书缩略图悬浮放大感 */
+    .cert-thumb {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
+    }
+    .cert-thumb:hover {
+      transform: scale(1.03);
+      border-color: rgba(6, 182, 212, 0.6);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      #scrollProgressBar, #toast, #lightbox, .no-print {
+        display: none !important;
+      }
+      .bento-card {
+        background: #ffffff !important;
+        border: 1px solid #d4d4d8 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        color: #000000 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen ambient-mesh antialiased selection:bg-cyan-500 selection:text-black">
+
+  <!-- 1. 顶部全局滚动进度条 -->
+  <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-cyan-400 via-teal-400 to-emerald-400 z-[100] transition-all duration-75 w-0"></div>
+
+  <!-- 顶部导航栏 -->
+  <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-zinc-950/75 border-b border-zinc-800/60 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <img src="本人14.jpg" alt="董明韬" class="w-8 h-8 rounded-full object-cover border border-cyan-500/40 shadow-md shadow-cyan-500/20" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'" />
+        <div class="flex flex-col">
+          <span class="font-bold text-sm tracking-tight text-white flex items-center gap-2">
+            董明韬
+            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">2026 准大一</span>
+          </span>
+          <span class="text-xs text-zinc-400">临沂大学 · AI 开发者</span>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center space-x-6 text-xs font-medium text-zinc-400">
+        <a href="#about" class="hover:text-white transition-colors">概览</a>
+        <a href="#metrics" class="hover:text-white transition-colors">战绩指标</a>
+        <a href="#projects" class="hover:text-white transition-colors">项目实战</a>
+        <a href="#skills" class="hover:text-white transition-colors">技能矩阵</a>
+        <a href="#experience" class="hover:text-white transition-colors">实践经历</a>
+        <a href="#certs" class="hover:text-white transition-colors">荣誉证书 (22)</a>
+      </nav>
+
+      <div class="flex items-center space-x-2">
+        <button id="sayHelloBtn" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:opacity-90 text-zinc-950 shadow-md shadow-cyan-500/10 flex items-center gap-1.5 transition-all active:scale-95">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>打个招呼</span>
+        </button>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 border border-zinc-700/60 flex items-center gap-1.5 transition-all active:scale-95">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">导出 PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容 Bento Grid 区域 -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-20">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 auto-rows-[minmax(180px,auto)]">
+
+      <!-- ================= 1. HERO 核心主卡片（嵌入本人大头照） ================= -->
+      <div id="about" class="bento-card reveal-item rounded-3xl p-6 sm:p-8 lg:col-span-2 lg:row-span-2 flex flex-col justify-between overflow-hidden relative group">
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-cyan-600/15 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-600/25 transition-all duration-700"></div>
+
+        <div>
+          <div class="flex items-start justify-between gap-4 mb-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              向上求索，向下扎根，不断开拓
+            </div>
+
+            <!-- 本人大头照 (1.本人14.jpg) -->
+            <div class="relative shrink-0 group/avatar cursor-pointer" onclick="openLightbox('本人14.jpg', '董明韬 - 形象照')">
+              <img src="本人14.jpg" alt="董明韬" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-cyan-500/40 shadow-lg shadow-cyan-500/20 group-hover/avatar:scale-105 transition-transform duration-300" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80'" />
+              <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-zinc-900 flex items-center justify-center text-[10px] text-zinc-950 font-bold" title="在线">✓</div>
+            </div>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-2">
+            董明韬
+          </h1>
+
+          <!-- 打字机动态叙事 -->
+          <div class="h-8 flex items-center text-base sm:text-lg font-medium text-cyan-400 mb-3">
+            <span class="mr-1.5 text-zinc-400">我是</span>
+            <span id="typewriterText" class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400"></span>
+            <span class="typing-cursor"></span>
+          </div>
+
+          <p class="text-zinc-300 font-medium text-sm sm:text-base mb-2">
+            临沂大学 2026 级新生 · 准大一 <span class="text-zinc-500 font-normal">（2026.09 入学 · 本科）</span>
+          </p>
+
+          <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed mb-6">
+            高三期间展现出极致自驱力与系统化自学能力，利用课余与假期一年内考取 <strong class="text-zinc-200">20 项 AI 与大模型专业认证</strong>。熟练掌握 10 余款主流 AI 工具，擅长 <span class="text-cyan-400">RAG 知识库问答</span>、<span class="text-teal-400">智能体工作流</span>、<span class="text-indigo-400">AI 辅助编程</span> 与 <span class="text-pink-400">AIGC 视觉与材料制作</span>。
+          </p>
+        </div>
+
+        <!-- 快速联络 -->
+        <div class="space-y-2 pt-4 border-t border-zinc-800/80">
+          <div class="text-xs font-mono text-zinc-500 mb-2 uppercase tracking-wider">Direct Connect / 快速联络</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button onclick="triggerCopy(event, '197-5391-7129', '电话号码')" class="px-3 py-2.5 rounded-xl bg-zinc-800/60 hover:bg-zinc-800 border border-zinc-700/50 flex items-center justify-between text-xs text-zinc-300 hover:text-white transition group/btn active:scale-95">
+              <span class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-cyan-400"></i> 197-5391-7129</span>
+              <i data-lucide="copy" class="w-3 h-3 text-zinc-500 group-hover/btn:text-zinc-200"></i>
+            </button>
+            <button onclick="triggerCopy(event, 'wa3244254897', '微信号')" class="px-3 py-2.5 rounded-xl bg-zinc-800/60 hover:bg-zinc-800 border border-zinc-700/50 flex items-center justify-between text-xs text-zinc-300 hover:text-white transition group/btn active:scale-95">
+              <span class="flex items-center gap-1.5"><i data-lucide="message-square" class="w-3.5 h-3.5 text-teal-400"></i> wa3244254897</span>
+              <i data-lucide="copy" class="w-3 h-3 text-zinc-500 group-hover/btn:text-zinc-200"></i>
+            </button>
+            <button id="emailCopyBtn" class="px-3 py-2.5 rounded-xl bg-zinc-800/60 hover:bg-zinc-800 border border-zinc-700/50 flex items-center justify-between text-xs text-zinc-300 hover:text-white transition group/btn active:scale-95">
+              <span class="flex items-center gap-1.5"><i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-400"></i> <span id="emailDisplay">wa470624@qq.com</span></span>
+              <i data-lucide="copy" class="w-3 h-3 text-zinc-500 group-hover/btn:text-zinc-200"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 2. 核心指标卡片 1：22 项权威认证 ================= -->
+      <div id="metrics" class="bento-card reveal-item rounded-3xl p-6 lg:col-span-1 flex flex-col justify-between relative overflow-hidden group">
+        <div class="flex items-center justify-between text-zinc-400">
+          <span class="text-xs font-semibold uppercase tracking-wider">Certifications</span>
+          <div class="w-8 h-8 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center">
+            <i data-lucide="award" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="my-4">
+          <div class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 tracking-tight">
+            22<span class="text-2xl text-teal-400 font-bold ml-1">项</span>
+          </div>
+          <div class="text-xs text-zinc-400 mt-1 font-medium">1年内考取（20项AI与大模型认证）</div>
+        </div>
+        <div class="text-[11px] text-zinc-500 flex items-center gap-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-teal-400"></i> 阿里云/达摩院/科大讯飞/华为
+        </div>
+      </div>
+
+      <!-- ================= 3. 核心指标卡片 2：独立负责辅导 ================= -->
+      <div class="bento-card reveal-item rounded-3xl p-6 lg:col-span-1 flex flex-col justify-between relative overflow-hidden group">
+        <div class="flex items-center justify-between text-zinc-400">
+          <span class="text-xs font-semibold uppercase tracking-wider">Leadership & Trust</span>
+          <div class="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <div class="my-4">
+          <div class="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400 tracking-tight">
+            5<span class="text-2xl text-cyan-400 font-bold ml-1">周</span>
+          </div>
+          <div class="text-xs text-zinc-400 mt-1 font-medium">9 名小学生全天候独立负责</div>
+        </div>
+        <div class="text-[11px] text-emerald-400/90 flex items-center gap-1">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> 0 安全事故 · 获家长全员高度好评
+        </div>
+      </div>
+
+      <!-- ================= 4. 技能矩阵 Bento 胶囊卡片（1 列 x 2 行） ================= -->
+      <div id="skills" class="bento-card reveal-item rounded-3xl p-6 lg:col-span-1 lg:row-span-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-zinc-400 mb-4">
+            <span class="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i> AI 技能矩阵
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 font-mono">Matrix</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <div class="text-xs font-medium text-zinc-400 mb-2 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> 熟练掌握领域
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60 font-medium">提示词工程</span>
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60 font-medium">AI 辅助 PPT 制作</span>
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60 font-medium">RAG 知识库问答</span>
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60 font-medium">智能体与自动化</span>
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60 font-medium">AIGC 图像设计</span>
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-zinc-800/80 text-zinc-200 border border-zinc-700/60 font-medium">AI 辅助编程</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-zinc-800/60">
+              <div class="text-xs font-medium text-zinc-400 mb-2 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 正在攻坚与实验
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-950/40 text-emerald-300 border border-emerald-800/50">模型微调 (Fine-tuning)</span>
+                <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-950/40 text-emerald-300 border border-emerald-800/50">小参数模型实验</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-zinc-800/60">
+              <div class="text-xs font-medium text-zinc-400 mb-2 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span> 常用工具 (10款)
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">通义千问</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">DeepSeek</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">Kimi</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">Gemini</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">ChatGPT</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">豆包</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">讯飞星火</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">阿里百炼</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">即梦 AI</span>
+                <span class="px-2 py-0.5 text-[11px] rounded bg-zinc-800/50 text-zinc-300 border border-zinc-700/40">剪映</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-zinc-800/60 text-[11px] text-zinc-500">
+          具备稳定的人机协同与自动化能力
+        </div>
+      </div>
+
+      <!-- ================= 5. 主打项目卡片 1（占 2 列）：个人知识库系统 ================= -->
+      <div id="projects" class="bento-card reveal-item rounded-3xl p-6 sm:p-7 lg:col-span-2 flex flex-col justify-between relative overflow-hidden group">
+        <div class="flex items-start justify-between gap-4 mb-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-2.5 py-0.5 rounded-md bg-cyan-500/10 text-cyan-400 text-xs font-semibold border border-cyan-500/20">RAG Project</span>
+              <span class="text-xs text-zinc-500">知识库搭建与检索</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">
+              个人笔记可问答知识库系统
+            </h3>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-4 h-4"></i>
+          </div>
+        </div>
+        <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed mb-4">
+          把自己的学习积累与技术笔记全面做成可交互问答的专属知识库。独立完成资料清洗导入、切片策略调优与检索匹配召回调优，能直接对着笔记进行自然语言精准提问。
+        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-zinc-800/70">
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">切片策略优化</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">检索调优</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">阿里百炼</span>
+          </div>
+          <span class="text-xs text-emerald-400 font-mono flex items-center gap-1">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i> 已跑通并稳定使用
+          </span>
+        </div>
+      </div>
+
+      <!-- ================= 6. 核心成果卡片（占 1 列）：嵌入小游戏作品链接 ================= -->
+      <div class="bento-card reveal-item rounded-3xl p-6 lg:col-span-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-zinc-400 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider">AI Coding & Game</span>
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-pink-400"></i>
+          </div>
+          <h4 class="text-base font-bold text-white mb-1.5">粒子动效 & 坦克大战</h4>
+          <p class="text-zinc-400 text-xs leading-relaxed mb-3">
+            用 AI 辅助开发粒子动效与经典小游戏，从逻辑设计、Prompt 代码生成到调试全程独立跑通。
+          </p>
+        </div>
+        <div class="pt-3 border-t border-zinc-800/60 flex items-center justify-between">
+          <!-- 粒子星球手势魔控.html 运行入口 -->
+          <a href="粒子星球手势魔控.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-500/10 hover:bg-pink-500/20 text-pink-400 border border-pink-500/30 text-xs font-semibold transition active:scale-95">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>在线体验小游戏</span>
+          </a>
+          <span class="text-[11px] text-zinc-500 font-mono">MarsCode</span>
+        </div>
+      </div>
+
+      <!-- ================= 7. 主打项目卡片 2（占 2 列）：AIGC 视听与视频播放器嵌入 ================= -->
+      <div class="bento-card reveal-item rounded-3xl p-6 sm:p-7 lg:col-span-2 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-4 mb-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2.5 py-0.5 rounded-md bg-teal-500/10 text-teal-400 text-xs font-semibold border border-teal-500/20">AIGC & Delivery</span>
+                <span class="text-xs text-zinc-500">视听重构与材料支持</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-white">
+                AI 音乐视频创作 & 7 次答辩材料修改赋能
+              </h3>
+            </div>
+            <div class="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center shrink-0">
+              <i data-lucide="video" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed mb-4">
+            • <strong>AI 视听创作：</strong>独立完成 2 支完整 AI 音乐视频（MV），打通 AI 配乐、即梦 AI 视觉生图与剪映精细化剪辑。<br>
+            • <strong>汇报赋能：</strong>帮同学修改课程答辩与材料达 7 次，运用提示词精准提炼汇报要点与重构视觉。
+          </p>
+
+          <!-- 嵌入视频播放器：无力的自己.mp4 & 破晓战歌.mp4 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <div class="p-2.5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+              <div class="flex items-center justify-between text-xs text-zinc-300 font-medium mb-1.5">
+                <span class="flex items-center gap-1"><i data-lucide="music-2" class="w-3.5 h-3.5 text-teal-400"></i> 无力的自己.mp4</span>
+                <span class="text-[10px] text-zinc-500 font-mono">MV 01</span>
+              </div>
+              <video controls preload="metadata" class="w-full rounded-xl bg-black aspect-video object-cover border border-zinc-800/80">
+                <source src="无力的自己.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+              </video>
+            </div>
+
+            <div class="p-2.5 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+              <div class="flex items-center justify-between text-xs text-zinc-300 font-medium mb-1.5">
+                <span class="flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-pink-400"></i> 破晓战歌.mp4</span>
+                <span class="text-[10px] text-zinc-500 font-mono">MV 02</span>
+              </div>
+              <video controls preload="metadata" class="w-full rounded-xl bg-black aspect-video object-cover border border-zinc-800/80">
+                <source src="破晓战歌.mp4" type="video/mp4">
+                您的浏览器不支持视频播放。
+              </video>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 pt-3 border-t border-zinc-800/70">
+          <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">即梦 AI</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">剪映合成</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">材料视觉化</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700/40">结构重构</span>
+        </div>
+      </div>
+
+      <!-- ================= 8. 综合素养与电竞（嵌入 5.jpg, 55.jpg 电竞见证） ================= -->
+      <div class="bento-card reveal-item rounded-3xl p-6 lg:col-span-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-zinc-400 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider">Gaming & Command</span>
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <h4 class="text-base font-bold text-white mb-1.5">王者荣耀（王者段位）</h4>
+          <p class="text-zinc-400 text-xs leading-relaxed mb-3">
+            常担任团队指挥位，负责大局观报点与团战节奏把控，具备强即时决策与团队沟通能力。
+          </p>
+
+          <!-- 电竞见证图片网格 -->
+          <div class="grid grid-cols-2 gap-2 my-2">
+            <div class="overflow-hidden rounded-xl border border-zinc-700/60 group/pic cursor-pointer" onclick="openLightbox('5.jpg', '王者段位与战局见证 01')">
+              <img src="5.jpg" alt="电竞见证 1" class="w-full h-16 object-cover group-hover/pic:scale-110 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=200&auto=format&fit=crop&q=80'" />
+            </div>
+            <div class="overflow-hidden rounded-xl border border-zinc-700/60 group/pic cursor-pointer" onclick="openLightbox('55.jpg', '王者段位与战局见证 02')">
+              <img src="55.jpg" alt="电竞见证 2" class="w-full h-16 object-cover group-hover/pic:scale-110 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1511512578047-dfb367046420?w=200&auto=format&fit=crop&q=80'" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-zinc-800/60 mt-2 text-[11px] text-amber-400/90 flex items-center gap-1 font-mono">
+          <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> 战局指挥 · 见证记录
+        </div>
+      </div>
+
+      <!-- ================= 9. 经历时间轴卡片（嵌入 8.jpg, 81.jpg, 82.jpg 辅导经历照片） ================= -->
+      <div id="experience" class="bento-card reveal-item rounded-3xl p-6 sm:p-8 lg:col-span-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+              <i data-lucide="milestone" class="w-4 h-4"></i>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-white">实践与任职历程 (Timeline)</h2>
+          </div>
+          <span class="text-xs text-zinc-500 font-mono hidden sm:inline">Reliable · Dedicated · Growth</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+          <!-- Item 1：辅导经历与看护照片 (8.jpg, 81.jpg, 82.jpg) -->
+          <div class="p-5 rounded-2xl bg-zinc-800/40 border border-zinc-700/40 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">独立负责人</span>
+                <span class="text-xs font-mono text-zinc-400">5 周</span>
+              </div>
+              <h4 class="text-base font-bold text-white mb-2">小学生暑期辅导与看护</h4>
+              <ul class="text-xs text-zinc-400 space-y-1.5 leading-relaxed mb-4">
+                <li>• 家长白天上班，9 名小学生的学习和生活全天由我一人负责。</li>
+                <li>• 每天排定 6 小时：作业监督、错题讲解、新课预习。</li>
+                <li>• 夏季防暑与健康安全管理，五周<strong>零安全事故</strong>，获家长一致好评。</li>
+              </ul>
+
+              <!-- 实践实拍图 (8.jpg, 81.jpg, 82.jpg) -->
+              <div class="grid grid-cols-3 gap-1.5 mt-2">
+                <div class="rounded-lg overflow-hidden border border-zinc-700 cursor-pointer group/exp" onclick="openLightbox('8.jpg', '暑期辅导实拍纪实 01')">
+                  <img src="8.jpg" alt="辅导经历 8" class="w-full h-14 object-cover group-hover/exp:scale-110 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1509062522246-3755977927d7?w=150&auto=format&fit=crop&q=80'" />
+                </div>
+                <div class="rounded-lg overflow-hidden border border-zinc-700 cursor-pointer group/exp" onclick="openLightbox('81.jpg', '暑期辅导实拍纪实 02')">
+                  <img src="81.jpg" alt="辅导经历 81" class="w-full h-14 object-cover group-hover/exp:scale-110 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1577896851231-70ef18881754?w=150&auto=format&fit=crop&q=80'" />
+                </div>
+                <div class="rounded-lg overflow-hidden border border-zinc-700 cursor-pointer group/exp" onclick="openLightbox('82.jpg', '暑期辅导实拍纪实 03')">
+                  <img src="82.jpg" alt="辅导经历 82" class="w-full h-14 object-cover group-hover/exp:scale-110 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=150&auto=format&fit=crop&q=80'" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-5 rounded-2xl bg-zinc-800/40 border border-zinc-700/40 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20">学科负责人</span>
+                <span class="text-xs font-mono text-zinc-400">连续多年</span>
+              </div>
+              <h4 class="text-base font-bold text-white mb-2">初高中班级课代表</h4>
+              <ul class="text-xs text-zinc-400 space-y-1.5 leading-relaxed">
+                <li>• 负责作业收发、情况登记与师生信息传达，服务 50 余名同学。</li>
+                <li>• <strong>自建作业提交台账</strong>，催交后作业基本收齐，无需老师点名。</li>
+                <li>• 协助整理错题与复习提纲，考前汇总重点并组织多次小组互考。</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="p-5 rounded-2xl bg-zinc-800/40 border border-zinc-700/40 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">核心实验员</span>
+                <span class="text-xs font-mono text-zinc-400">山东青州 · 高中</span>
+              </div>
+              <h4 class="text-base font-bold text-white mb-2">县级创新小组实验</h4>
+              <ul class="text-xs text-zinc-400 space-y-1.5 leading-relaxed">
+                <li>• 参加县级创新小组实验，完成从选题、方案设计到实验验证全流程。</li>
+                <li>• 负责实验操作与数据记录，独立完成报告整理核对与撰写。</li>
+                <li>• <strong>严谨求实：</strong>对出现的异常数据主动复测归因，不靠编数据凑结论。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 10. 证书与荣誉体系画廊（全面挂载全部 22 张证书图片） ================= -->
+      <div id="certs" class="bento-card reveal-item rounded-3xl p-6 sm:p-8 lg:col-span-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+              <i data-lucide="badge-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-white">22 项权威专业资质与荣誉画廊</h2>
+              <p class="text-xs text-zinc-400">高三一年内考取 · 点击任意证书可查看大图原件</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono text-amber-400/90 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 self-start sm:self-auto">
+            100% 证书原件可查
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          
+          <!-- 1. 阿里云 / 达摩院认证组 (9项) -->
+          <div class="p-4 rounded-2xl bg-zinc-800/30 border border-zinc-700/30">
+            <div class="text-xs font-bold text-cyan-400 mb-3 flex items-center justify-between">
+              <span>阿里云 / 达摩院 (9项)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-300">Aliyun</span>
+            </div>
+            <div class="space-y-2">
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('1.jpg', '阿里巴巴达摩院 - 人工智能训练师（初级）')">
+                <img src="1.jpg" alt="人工智能训练师初级" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">人工智能训练师 (初级) 1.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('4.jpg', '阿里巴巴达摩院 - 人工智能训练师（高级）')">
+                <img src="4.jpg" alt="人工智能训练师高级" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">人工智能训练师 (高级) 4.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('构建智能体应用.jpg', '大模型Clouder - 构建智能体应用')">
+                <img src="构建智能体应用.jpg" alt="构建智能体应用" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">构建智能体应用.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('PAI  ArtLab.jpg', '大模型Clouder - PAI ArtLab AIGC设计')">
+                <img src="PAI  ArtLab.jpg" alt="PAI ArtLab" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">PAI  ArtLab.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('spring  AI入门.jpg', '大模型Clouder - Spring AI应用开发入门')">
+                <img src="spring  AI入门.jpg" alt="Spring AI入门" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">spring  AI入门.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('大模型提高内容生产能力.jpg', '大模型Clouder - 提升内容生产能力')">
+                <img src="大模型提高内容生产能力.jpg" alt="大模型提高内容生产能力" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">大模型提高内容生产能力.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('RAG构建应用及优化.jpg', '大模型Clouder - RAG构建应用及优化')">
+                <img src="RAG构建应用及优化.jpg" alt="RAG构建应用及优化" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">RAG构建应用及优化.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('VISION入门.jpg', 'VISION人工智能设计 (入门)')">
+                <img src="VISION入门.jpg" alt="VISION入门" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">VISION入门.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('VISION进阶.jpg', 'VISION人工智能设计 (进阶)')">
+                <img src="VISION进阶.jpg" alt="VISION进阶" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">VISION进阶.jpg</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 科大讯飞认证组 (4项) -->
+          <div class="p-4 rounded-2xl bg-zinc-800/30 border border-zinc-700/30">
+            <div class="text-xs font-bold text-teal-400 mb-3 flex items-center justify-between">
+              <span>科大讯飞 (4项)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-300">iFLYTEK</span>
+            </div>
+            <div class="space-y-2">
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('科大讯飞Prompt工程师.jpg', '科大讯飞 - Prompt 工程师认证')">
+                <img src="科大讯飞Prompt工程师.jpg" alt="Prompt工程师" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">科大讯飞Prompt工程师.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('科大讯飞微调工程师.jpg', '科大讯飞 - 微调工程师认证')">
+                <img src="科大讯飞微调工程师.jpg" alt="微调工程师" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">科大讯飞微调工程师.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('科大讯飞RAG工程师.jpg', '科大讯飞 - RAG 工程师认证')">
+                <img src="科大讯飞RAG工程师.jpg" alt="RAG工程师" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">科大讯飞RAG工程师.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('科大讯飞智能体工程师认证.jpg', '科大讯飞 - 智能体工程师认证')">
+                <img src="科大讯飞智能体工程师认证.jpg" alt="智能体工程师" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">科大讯飞智能体工程师认证.jpg</span>
+              </div>
+            </div>
+          </div>
+
+                              <!-- 3. Datawhale 联合认证组 (6项) -->
+          <div class="p-4 rounded-2xl bg-zinc-800/30 border border-zinc-700/30">
+            <div class="text-xs font-bold text-emerald-400 mb-3 flex items-center justify-between">
+              <span>Datawhale 联合认证 (6项)</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300">Datawhale</span>
+            </div>
+            <div class="space-y-2">
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('Datawhale & 豆包 MarsCode 联合颁发的 AI + 编程能力认证证书.jpg', 'Datawhale & 豆包 MarsCode - AI + 编程能力认证证书')">
+                <img src="Datawhale & 豆包 MarsCode 联合颁发的 AI + 编程能力认证证书.jpg" alt="AI + 编程能力认证证书" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">AI + 编程能力 (MarsCode)</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('Datawhale & 魔搭社区 联合颁发的 Agent Engineer 证书.jpg', 'Datawhale & 魔搭社区 - Agent Engineer 证书')">
+                <img src="Datawhale & 魔搭社区 联合颁发的 Agent Engineer 证书.jpg" alt="Agent Engineer (魔搭社区)" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">Agent Engineer (魔搭社区)</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('Datawhale & 科大讯飞联合颁发的 Prompt Engineer 证书.jpg', 'Datawhale & 科大讯飞 - Prompt Engineer 证书')">
+                <img src="Datawhale & 科大讯飞联合颁发的 Prompt Engineer 证书.jpg" alt="Prompt Engineer (科大讯飞)" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">Prompt Engineer (科大讯飞)</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('Datawhale & 浪潮信息联合颁发的「大模型开发工程师」证书.jpg', 'Datawhale & 浪潮信息 - 「大模型开发工程师」证书')">
+                <img src="Datawhale & 浪潮信息联合颁发的「大模型开发工程师」证书.jpg" alt="大模型开发工程师 (浪潮信息)" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">大模型开发工程师 (浪潮信息)</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('Datawhale & 文付宝百宝箱 联合颁发的 Agent Engineer 能力认证证书.jpg', 'Datawhale & 支付宝百宝箱 - Agent Engineer 能力认证证书')">
+                <img src="Datawhale & 文付宝百宝箱 联合颁发的 Agent Engineer 能力认证证书.jpg" alt="Agent Engineer (支付宝百宝箱)" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">Agent Engineer (百宝箱)</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('Datawhale & 科大讯飞星愿 MaaS 平台联合颁发的 Fine-tuning Engineer 能力认证证书.jpg', 'Datawhale & 讯飞星火 MaaS - Fine-tuning Engineer 能力认证证书')">
+                <img src="Datawhale & 科大讯飞星愿 MaaS 平台联合颁发的 Fine-tuning Engineer 能力认证证书.jpg" alt="Fine-tuning Engineer (讯飞 MaaS)" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">Fine-tuning (讯飞 MaaS)</span>
+              </div>
+            </div>
+          </div>
+
+<!-- 4. 华为技术 & 学业荣誉 (4项) -->
+          <div class="p-4 rounded-2xl bg-zinc-800/30 border border-zinc-700/30">
+            <div class="text-xs font-bold text-amber-400 mb-3 flex items-center justify-between">
+              <span>华为技术 & 学业荣誉</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300">Huawei/Honor</span>
+            </div>
+            <div class="space-y-2">
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('华为人工智能初识.jpg', '华为 - 人工智能初识微认证')">
+                <img src="华为人工智能初识.jpg" alt="华为人工智能初识" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">华为人工智能初识.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('证书单科优胜.jpg', '高中学业荣誉 - 化学单科优胜证书')">
+                <img src="证书单科优胜.jpg" alt="化学单科优胜证书" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">证书单科优胜.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('证书闪亮之星.jpg', '高中学业荣誉 - 闪亮之星证书')">
+                <img src="证书闪亮之星.jpg" alt="闪亮之星证书" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">证书闪亮之星.jpg</span>
+              </div>
+              <div class="cert-thumb flex items-center gap-2 p-1.5 rounded-xl bg-zinc-900/60 border border-zinc-800 cursor-pointer" onclick="openLightbox('证书封面.jpg', '荣誉资质 - 证书总览封面')">
+                <img src="证书封面.jpg" alt="证书封面" class="w-9 h-7 rounded object-cover border border-zinc-700 shrink-0" onerror="this.src='https://images.unsplash.com/photo-1589330694653-dad6d3240a2b?w=100'" />
+                <span class="text-xs text-zinc-300 truncate">证书封面.jpg</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>  <!-- 全屏灯箱 Lightbox 预览组件 -->
+  <div id="lightbox" class="fixed inset-0 z-[200] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300 no-print" onclick="closeLightbox()">
+    <div class="max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between w-full mb-3 text-zinc-300">
+        <h4 id="lightboxTitle" class="text-sm font-semibold text-white">查看原件</h4>
+        <button onclick="closeLightbox()" class="p-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <img id="lightboxImg" src="" alt="原图预览" class="max-w-full max-h-[78vh] rounded-2xl object-contain border border-zinc-800 shadow-2xl" />
+      <p class="text-xs text-zinc-500 mt-2">点击遮罩背景即可关闭大图预览</p>
+    </div>
+  </div>
+
+  <!-- 页脚 -->
+  <footer class="border-t border-zinc-800/80 py-10 bg-zinc-950/80 text-center text-xs text-zinc-500 no-print">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p>© 2026 董明韬 · 动态叙事与交互式多媒体空间</p>
+      <p>临沂大学 2026 级新生 · 保持好奇，持续进化</p>
+    </div>
+  </footer>
+
+  <!-- 浮动 Toast 气泡 -->
+  <div id="toast" class="fixed bottom-6 right-6 px-4 py-2.5 rounded-2xl bg-zinc-800 text-white text-xs font-medium border border-zinc-700/80 shadow-2xl translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2 z-50">
+    <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
+    <span id="toastMsg">操作成功</span>
+  </div>
+
+  <!-- 原生 JS 驱动核心动效与灯箱预览 -->
+  <script>
+    lucide.createIcons();
+
+    // 顶部全局滚动进度条
+    const progressBar = document.getElementById('scrollProgressBar');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+      progressBar.style.width = progress + '%';
+    }, { passive: true });
+
+    // 首屏打字机动态叙事文本
+    const phrases = [
+      "AI 应用的极致探索者",
+      "智能体工作流构建者",
+      "RAG 知识库与数据问答实践者",
+      "终身自主学习者"
+    ];
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    const typewriterElement = document.getElementById('typewriterText');
+
+    function typeEffect() {
+      const currentPhrase = phrases[phraseIndex];
+      if (isDeleting) {
+        charIndex--;
+      } else {
+        charIndex++;
+      }
+      typewriterElement.textContent = currentPhrase.substring(0, charIndex);
+
+      let speed = isDeleting ? 45 : 90;
+
+      if (!isDeleting && charIndex === currentPhrase.length) {
+        speed = 1800;
+        isDeleting = true;
+      } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        speed = 400;
+      }
+
+      setTimeout(typeEffect, speed);
+    }
+    typeEffect();
+
+    // 视差卡片渐入 (IntersectionObserver)
+    const revealItems = document.querySelectorAll('.reveal-item');
+    if ('IntersectionObserver' in window) {
+      revealItems.forEach((item, i) => {
+        item.classList.add('reveal-ready');
+        item.style.transitionDelay = `${(i % 3) * 80}ms`;
+      });
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -40px 0px'
+      });
+
+      revealItems.forEach(item => observer.observe(item));
+    }
+
+    // 彩带粒子与交互反馈
+    function shootConfetti(x, y) {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 45,
+          spread: 60,
+          origin: {
+            x: x ? x / window.innerWidth : 0.5,
+            y: y ? y / window.innerHeight : 0.5
+          },
+          colors: ['#06b6d4', '#14b8a6', '#10b981', '#38bdf8', '#818cf8'],
+          disableForReducedMotion: true
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    function triggerCopy(e, text, label) {
+      const x = e ? e.clientX : window.innerWidth / 2;
+      const y = e ? e.clientY : window.innerHeight / 2;
+      shootConfetti(x, y);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`已复制${label}: ${text}`);
+        }).catch(() => {
+          fallbackCopy(text, label);
+        });
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const input = document.createElement('input');
+      input.value = text;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      showToast(`已复制${label}: ${text}`);
+    }
+
+    // 邮箱防爬虫组装
+    const emailParts = { user: "wa470624", domain: "qq.com" };
+    const fullEmail = `${emailParts.user}@${emailParts.domain}`;
+    const emailDisplay = document.getElementById('emailDisplay');
+    const emailCopyBtn = document.getElementById('emailCopyBtn');
+    if (emailDisplay) emailDisplay.textContent = fullEmail;
+    if (emailCopyBtn) {
+      emailCopyBtn.addEventListener('click', (e) => {
+        triggerCopy(e, fullEmail, '邮箱');
+      });
+    }
+
+    // 打个招呼按钮
+    const sayHelloBtn = document.getElementById('sayHelloBtn');
+    if (sayHelloBtn) {
+      sayHelloBtn.addEventListener('click', (e) => {
+        shootConfetti(e.clientX, e.clientY);
+        showToast("你好！我是董明韬，很高兴认识你 🚀");
+      });
+    }
+
+    // 全屏灯箱查看原图逻辑
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxTitle = document.getElementById('lightboxTitle');
+
+    function openLightbox(src, title) {
+      lightboxImg.src = src;
+      lightboxTitle.textContent = title || '证书原件查看';
+      lightbox.classList.remove('opacity-0', 'pointer-events-none');
+      lightbox.classList.add('opacity-100', 'pointer-events-auto');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('opacity-100', 'pointer-events-auto');
+      lightbox.classList.add('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        lightboxImg.src = '';
+      }, 300);
+    }
+
+    // ESC 键关闭灯箱
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
